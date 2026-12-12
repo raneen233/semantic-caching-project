@@ -18,3 +18,5 @@ data/*
 # OS
 .DS_Store
 Thumbs.db
+# Raw experiment predictions
+results/validation_predictions.csv
