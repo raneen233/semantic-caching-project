@@ -1,0 +1,12 @@
+
+File: data/qqp_train.csv
+Rows: 363846
+Labels: {'0': 229468, '1': 134378}
+Missing questions: 0
+
+File: data/qqp_validation.csv
+Rows: 40430
+Labels: {'0': 25545, '1': 14885}
+Missing questions: 0
+
+Dataset validation completed on AWS EC2.

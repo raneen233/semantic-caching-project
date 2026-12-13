@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520">
+<rect width="100%" height="100%" fill="white"/>
+<text x="450" y="35" text-anchor="middle" font-size="22" font-family="Arial">Baseline vs Semantic Cache</text>
+<line x1="100" y1="420.0" x2="850" y2="420.0" stroke="#dddddd"/>
+<text x="88" y="425.0" text-anchor="end" font-size="13" font-family="Arial">0</text>
+<line x1="100" y1="352.0" x2="850" y2="352.0" stroke="#dddddd"/>
+<text x="88" y="357.0" text-anchor="end" font-size="13" font-family="Arial">2000</text>
+<line x1="100" y1="284.0" x2="850" y2="284.0" stroke="#dddddd"/>
+<text x="88" y="289.0" text-anchor="end" font-size="13" font-family="Arial">4000</text>
+<line x1="100" y1="216.0" x2="850" y2="216.0" stroke="#dddddd"/>
+<text x="88" y="221.0" text-anchor="end" font-size="13" font-family="Arial">6000</text>
+<line x1="100" y1="148.0" x2="850" y2="148.0" stroke="#dddddd"/>
+<text x="88" y="153.0" text-anchor="end" font-size="13" font-family="Arial">8000</text>
+<line x1="100" y1="80.0" x2="850" y2="80.0" stroke="#dddddd"/>
+<text x="88" y="85.0" text-anchor="end" font-size="13" font-family="Arial">10000</text>
+<rect x="130.0" y="80.0" width="45" height="340.0" fill="#64748b"/>
+<text x="152.5" y="72.0" text-anchor="middle" font-size="11" font-family="Arial">10000</text>
+<rect x="175.0" y="272.712" width="45" height="147.288" fill="#2563eb"/>
+<text x="197.5" y="264.712" text-anchor="middle" font-size="11" font-family="Arial">4332</text>
+<text x="175.0" y="445" text-anchor="middle" font-size="13" font-family="Arial">0.7</text>
+<rect x="280.0" y="80.0" width="45" height="340.0" fill="#64748b"/>
+<text x="302.5" y="72.0" text-anchor="middle" font-size="11" font-family="Arial">10000</text>
+<rect x="325.0" y="248.3" width="45" height="171.7" fill="#2563eb"/>
+<text x="347.5" y="240.3" text-anchor="middle" font-size="11" font-family="Arial">5050</text>
+<text x="325.0" y="445" text-anchor="middle" font-size="13" font-family="Arial">0.75</text>
+<rect x="430.0" y="80.0" width="45" height="340.0" fill="#64748b"/>
+<text x="452.5" y="72.0" text-anchor="middle" font-size="11" font-family="Arial">10000</text>
+<rect x="475.0" y="217.394" width="45" height="202.606" fill="#2563eb"/>
+<text x="497.5" y="209.394" text-anchor="middle" font-size="11" font-family="Arial">5959</text>
+<text x="475.0" y="445" text-anchor="middle" font-size="13" font-family="Arial">0.8</text>
+<rect x="580.0" y="80.0" width="45" height="340.0" fill="#64748b"/>
+<text x="602.5" y="72.0" text-anchor="middle" font-size="11" font-family="Arial">10000</text>
+<rect x="625.0" y="183.428" width="45" height="236.572" fill="#2563eb"/>
+<text x="647.5" y="175.428" text-anchor="middle" font-size="11" font-family="Arial">6958</text>
+<text x="625.0" y="445" text-anchor="middle" font-size="13" font-family="Arial">0.85</text>
+<rect x="730.0" y="80.0" width="45" height="340.0" fill="#64748b"/>
+<text x="752.5" y="72.0" text-anchor="middle" font-size="11" font-family="Arial">10000</text>
+<rect x="775.0" y="145.45" width="45" height="274.55" fill="#2563eb"/>
+<text x="797.5" y="137.45" text-anchor="middle" font-size="11" font-family="Arial">8075</text>
+<text x="775.0" y="445" text-anchor="middle" font-size="13" font-family="Arial">0.9</text>
+<rect x="290" y="65" width="15" height="15" fill="#64748b"/>
+<text x="312" y="78" font-size="13" font-family="Arial">Baseline calls</text>
+<rect x="470" y="65" width="15" height="15" fill="#2563eb"/>
+<text x="492" y="78" font-size="13" font-family="Arial">Cache-assisted calls</text>
+<text x="450.0" y="495" text-anchor="middle" font-size="15" font-family="Arial">Similarity Threshold</text>
+<text x="22" y="260.0" transform="rotate(-90 22 260.0)" text-anchor="middle" font-size="15" font-family="Arial">Number of calls</text>
+</svg>

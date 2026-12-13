@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520">
+<rect width="100%" height="100%" fill="white"/>
+<text x="450" y="35" text-anchor="middle" font-size="23" font-family="Arial">Semantic Cache Threshold Evaluation</text>
+<line x1="90" y1="430.0" x2="860" y2="430.0" stroke="#dddddd"/>
+<text x="75" y="435.0" text-anchor="end" font-size="13" font-family="Arial">0.0</text>
+<line x1="90" y1="360.0" x2="860" y2="360.0" stroke="#dddddd"/>
+<text x="75" y="365.0" text-anchor="end" font-size="13" font-family="Arial">0.2</text>
+<line x1="90" y1="290.0" x2="860" y2="290.0" stroke="#dddddd"/>
+<text x="75" y="295.0" text-anchor="end" font-size="13" font-family="Arial">0.4</text>
+<line x1="90" y1="220.0" x2="860" y2="220.0" stroke="#dddddd"/>
+<text x="75" y="225.0" text-anchor="end" font-size="13" font-family="Arial">0.6</text>
+<line x1="90" y1="150.0" x2="860" y2="150.0" stroke="#dddddd"/>
+<text x="75" y="155.0" text-anchor="end" font-size="13" font-family="Arial">0.8</text>
+<line x1="90" y1="80.0" x2="860" y2="80.0" stroke="#dddddd"/>
+<text x="75" y="85.0" text-anchor="end" font-size="13" font-family="Arial">1.0</text>
+<text x="90.0" y="458" text-anchor="middle" font-size="13" font-family="Arial">0.7</text>
+<text x="282.5" y="458" text-anchor="middle" font-size="13" font-family="Arial">0.75</text>
+<text x="475.0" y="458" text-anchor="middle" font-size="13" font-family="Arial">0.8</text>
+<text x="667.5" y="458" text-anchor="middle" font-size="13" font-family="Arial">0.85</text>
+<text x="860.0" y="458" text-anchor="middle" font-size="13" font-family="Arial">0.9</text>
+<circle cx="90.0" cy="231.62" r="5" fill="#2563eb"/>
+<circle cx="282.5" cy="256.75" r="5" fill="#2563eb"/>
+<circle cx="475.0" cy="288.565" r="5" fill="#2563eb"/>
+<circle cx="667.5" cy="323.53" r="5" fill="#2563eb"/>
+<circle cx="860.0" cy="362.625" r="5" fill="#2563eb"/>
+<polyline points="90.0,231.62 282.5,256.75 475.0,288.565 667.5,323.53 860.0,362.625" fill="none" stroke="#2563eb" stroke-width="3"/>
+<circle cx="90.0" cy="222.14890613973185" r="5" fill="#16a34a"/>
+<circle cx="282.5" cy="207.97979797979798" r="5" fill="#16a34a"/>
+<circle cx="475.0" cy="191.21009651076466" r="5" fill="#16a34a"/>
+<circle cx="667.5" cy="175.72649572649573" r="5" fill="#16a34a"/>
+<circle cx="860.0" cy="156.1818181818182" r="5" fill="#16a34a"/>
+<polyline points="90.0,222.14890613973185 282.5,207.97979797979798 475.0,191.21009651076466 667.5,175.72649572649573 860.0,156.1818181818182" fill="none" stroke="#16a34a" stroke-width="3"/>
+<circle cx="90.0" cy="287.8510938602682" r="5" fill="#dc2626"/>
+<circle cx="282.5" cy="302.020202020202" r="5" fill="#dc2626"/>
+<circle cx="475.0" cy="318.78990348923537" r="5" fill="#dc2626"/>
+<circle cx="667.5" cy="334.2735042735043" r="5" fill="#dc2626"/>
+<circle cx="860.0" cy="353.8181818181818" r="5" fill="#dc2626"/>
+<polyline points="90.0,287.8510938602682 282.5,302.020202020202 475.0,318.78990348923537 667.5,334.2735042735043 860.0,353.8181818181818" fill="none" stroke="#dc2626" stroke-width="3"/>
+<text x="450.0" y="500" text-anchor="middle" font-size="15" font-family="Arial">Similarity Threshold</text>
+<text x="22" y="260.0" transform="rotate(-90 22 260.0)" text-anchor="middle" font-size="15" font-family="Arial">Metric Value</text>
+<line x1="170" y1="65" x2="195" y2="65" stroke="#2563eb" stroke-width="3"/>
+<text x="202" y="70" font-size="13" font-family="Arial">Hit Rate</text>
+<line x1="390" y1="65" x2="415" y2="65" stroke="#16a34a" stroke-width="3"/>
+<text x="422" y="70" font-size="13" font-family="Arial">Precision</text>
+<line x1="610" y1="65" x2="635" y2="65" stroke="#dc2626" stroke-width="3"/>
+<text x="642" y="70" font-size="13" font-family="Arial">False Hit Rate</text>
+</svg>

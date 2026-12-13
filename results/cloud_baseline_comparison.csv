@@ -1,0 +1,6 @@
+threshold,baseline_llm_calls,cache_llm_calls,total_cache_hits,correct_hits,false_hits,correct_avoided_calls,correct_call_reduction_percent,false_hit_rate_percent
+0.7,10000,4332,5668,3366,2302,3366,33.66,40.61
+0.75,10000,5050,4950,3140,1810,3140,31.4,36.57
+0.8,10000,5959,4041,2757,1284,2757,27.57,31.77
+0.85,10000,6958,3042,2210,832,2210,22.1,27.35
+0.9,10000,8075,1925,1506,419,1506,15.06,21.77
