@@ -1,0 +1,19 @@
+Loading cloud embeddings...
+Loading questions...
+Cache entries: 1000
+Embedding dimension: 384
+
+Incoming query:
+What are some reasons to travel alone?
+
+========== CLOUD CACHE RESULT ==========
+Cache hit: True
+Similarity: 0.8779
+Threshold: 0.8
+Matched question: Is there a reason why we should travel alone?
+Returned answer: DEMO PLACEHOLDER answer for: Is there a reason why we should travel alone?
+Search latency (ms): 0.3231
+
+NOTE: This is a cache-search demonstration.
+Returned answers are placeholders, not real LLM responses.
+Embeddings were generated locally and searched on AWS EC2.

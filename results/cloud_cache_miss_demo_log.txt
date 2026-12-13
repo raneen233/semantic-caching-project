@@ -1,0 +1,16 @@
+Loading embeddings...
+Loading cached questions...
+Cache entries: 1000
+Searching for a Cache Miss example...
+
+========== CACHE MISS RESULT ==========
+Incoming query: What is your opinion on brexit?
+Closest cached question: What are your views about demonetisation in India?
+Similarity: 0.4788
+Threshold: 0.8
+Cache Hit: False
+Returned cached answer: None
+Search latency (ms): 0.1441
+Next action: Generate a new answer and add it to the cache.
+
+NOTE: LLM generation is not implemented; this is a simulated miss flow.
