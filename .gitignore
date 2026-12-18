@@ -1,0 +1,7 @@
+*.pem
+*.key
+.env
+__pycache__/
+*.bak
+app.log
+venv/
