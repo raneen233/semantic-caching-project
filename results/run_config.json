@@ -1,0 +1,17 @@
+{
+  "seed": 42,
+  "N": 5000,
+  "N_LLM": 100,
+  "model_id": "eu.amazon.nova-lite-v1:0",
+  "avg_llm_latency_s": 1.1761972034700192,
+  "avg_llm_cost_usd": 4.946305e-05,
+  "avg_tokens_in": 14.69,
+  "avg_tokens_out": 186.57,
+  "cache_lookup_s": 0.013239857075018336,
+  "exact_match_hit_rate": 0.0128,
+  "python": "3.11.18",
+  "torch": "2.16.0+cpu",
+  "sentence_transformers": "6.3.0",
+  "faiss": "1.16.1",
+  "embed_model": "all-MiniLM-L6-v2"
+}
