@@ -1,2 +1,0 @@
-number_of_runs,cache_hits,cache_hit_rate,average_cache_latency_ms,average_baseline_latency_ms,average_time_saved_ms,latency_reduction_percent,speedup,baseline_type,assumed_baseline_latency_ms
-10,10,1.0,20.219599991105497,500.5171900149435,480.297590023838,95.96025862957838,24.754059933684076,Simulated,500
