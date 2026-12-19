@@ -9,6 +9,8 @@ WorkingDirectory=/home/ssm-user/semcache
 Environment=HF_HUB_OFFLINE=1
 Environment=THRESHOLD=0.85
 ExecStart=/home/ssm-user/venv/bin/uvicorn app:app --host 0.0.0.0 --port 8000
+StandardOutput=append:/var/log/semcache/app.log
+StandardError=append:/var/log/semcache/app.log
 Restart=always
 
 [Install]

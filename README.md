@@ -26,15 +26,43 @@ Client -> Application Load Balancer (`semcache-alb`, HTTP listener on port 80, f
 | `load.py`, `load2.py` | Load generators used for the scaling test |
 | `semcache.service` | systemd unit |
 | `setup.sh` | Instance setup script (no user data in the launch template) |
+| `requirements.txt` | Python dependencies (versions of the reported run pinned) |
+| `cloudwatch-agent.json` | CloudWatch agent config: ships `/var/log/semcache/app.log` to log group `/semcache/app` |
+| `iam/semcache-access.json` | Least-privilege inline policy for the EC2 role (S3 bucket + Nova Lite only) |
 
 ## Setup
-1. Create the S3 bucket and upload QQP to `raw/`. Create an EC2 role with S3 and Bedrock access
-   (`bedrock:InvokeModel`) and attach it as an instance profile.
-2. Launch an Amazon Linux 2023 instance (c7i-flex.large, 20 GiB EBS) in a private subnet.
-3. Copy the repo files, then run: `BUCKET=<your-bucket> bash setup.sh`
+Prerequisites: an AWS account, Bedrock model access enabled for Amazon Nova Lite in eu-north-1, and the
+`eu.amazon.nova-lite-v1:0` inference profile available.
+
+1. Create an S3 bucket (Block Public Access on, versioning on) with prefixes `raw/`, `processed/`, `results/`, `code/`.
+2. Create IAM role `semcache-ec2-role` (trusted entity: EC2). Attach the AWS managed policies
+   `AmazonSSMManagedInstanceCore` and `CloudWatchAgentServerPolicy`, and an inline policy from
+   `iam/semcache-access.json` (replace `<YOUR-BUCKET>` and `<ACCOUNT-ID>`). EC2 uses it as an instance profile.
+3. Launch an Amazon Linux 2023 instance (c7i-flex.large, 20 GiB EBS) in a private subnet with that instance profile.
+   Connect with Session Manager (no key pair, no SSH).
+4. Copy the repo files to the instance, then run: `bash setup.sh`
+5. Export the bucket for the experiment scripts: `export BUCKET=<your-bucket>`
+
+## AWS configuration (console, eu-north-1)
+| Resource | Setting |
+|---|---|
+| VPC `semcache` | 2 public + 2 private subnets in eu-north-1a/1b; internet gateway; NAT gateway in a public subnet; S3 gateway endpoint on the private route tables |
+| Route tables | public: `0.0.0.0/0` -> internet gateway; private: `0.0.0.0/0` -> NAT gateway, S3 prefix list -> gateway endpoint |
+| ALB security group | inbound TCP 80 from `0.0.0.0/0` |
+| App security group | inbound TCP 8000 from the ALB security group only; no SSH rule |
+| AMI `semcache-ami-v2` | image of the instance from step 4 (service + CloudWatch agent installed) |
+| Launch template `semcache-lt` | AMI above, c7i-flex.large, instance profile `semcache-ec2-role`, app security group |
+| Target group `semcache-tg` | HTTP 8000, health check `/health` |
+| ALB `semcache-alb` | internet-facing in both public subnets, listener HTTP 80 -> `semcache-tg` |
+| Auto Scaling group `semcache-asg` | launch template `semcache-lt`, private subnets (1a, 1b), min 2 / max 4, attached to `semcache-tg`, ELB health checks, 300 s warmup |
+| Scaling policy | target tracking on average CPU (50% target) |
+| CloudWatch | dashboard `semcache-dashboard` (CPU, RequestCount, TargetResponseTime, GroupInServiceInstances, `SemCache` HitRate and CostSavedUSD); log group `/semcache/app`; alarm `semcache-cpu-high` (CPU > 70%) -> SNS email |
+| IAM users | one IAM user per team member |
+
+Screenshots of each resource are in `screenshots/`.
 
 ## Reproduce each result
-- Data preparation: `python prep_data.py`
+- Data preparation: `export BUCKET=<your-bucket>; python prep_data.py`
 - Threshold sweep (hit rate, wrong-hit rate, cost saved, latency): `python experiment.py`
   Results are written to `s3://<bucket>/results/`.
 - Live demo: `curl -X POST http://<alb-dns>/query -H "Content-Type: application/json" -d '{"prompt":"what is a cache"}'`,
@@ -54,7 +82,7 @@ Client -> Application Load Balancer (`semcache-alb`, HTTP listener on port 80, f
 | 0.90 | 23.7% | 36.1% | 23.7% | 0.90 s |
 | 0.95 | 11.4% | 30.1% | 11.4% | 1.04 s |
 
-  Baseline (no cache): 1.18 s per call. A cache lookup takes about 13 ms. Raising the threshold lowers the
+  Baseline (no cache): 1.18 s per call. Exact-match cache: 1.28% hit rate on the same 5,000 pairs (`results/run_config.json`). A cache lookup takes about 13 ms. Raising the threshold lowers the
   error rate but also the savings. The error metric is conservative: a hit counts as correct only if it
   matched its own QQP pair and that pair is labelled duplicate, so hits on non-duplicate pairs always
   count as wrong. See the report for the interpretation.

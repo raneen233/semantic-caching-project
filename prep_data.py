@@ -1,6 +1,6 @@
-import pandas as pd, boto3, io
+import os, pandas as pd, boto3, io
 from datasets import load_dataset
-BUCKET = "cs489-semcache-raneen-198903850301-eu-north-1-an"
+BUCKET = os.environ["BUCKET"]  # export BUCKET=<your-bucket> before running
 s3 = boto3.client("s3", region_name="eu-north-1")
 
 ds = load_dataset("nyu-mll/glue", "qqp")

@@ -1,0 +1,10 @@
+# Versions marked == are the ones used for the reported results (see results/run_config.json)
+fastapi
+uvicorn
+sentence-transformers==6.3.0
+faiss-cpu==1.16.1
+boto3
+numpy
+pandas
+matplotlib
+datasets

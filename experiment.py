@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 import sentence_transformers, torch
 from sentence_transformers import SentenceTransformer
 
-BUCKET = "cs489-semcache-raneen-198903850301-eu-north-1-an"
+BUCKET = os.environ["BUCKET"]  # export BUCKET=<your-bucket> before running
 MODEL_ID = os.environ.get("MODEL_ID", "eu.amazon.nova-lite-v1:0")
 N = int(os.environ.get("N", 5000))          # number of QQP pairs used
 N_LLM = int(os.environ.get("N_LLM", 100))   # real Bedrock calls
