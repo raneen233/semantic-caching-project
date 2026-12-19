@@ -1,0 +1,221 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: CS489 semantic cache - main stack (VPC, S3, IAM role/instance profile, security groups, results Lambda)
+
+Parameters:
+  Prefix:
+    Type: String
+    Default: semcache-cfn
+    Description: Name prefix (differs from the hand-built resources so both can coexist)
+  BucketName:
+    Type: String
+    Description: Globally unique name for the NEW S3 bucket created by this stack
+  VpcCidr:
+    Type: String
+    Default: 10.20.0.0/16
+
+Resources:
+  Vpc:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: !Ref VpcCidr
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+      Tags: [{Key: Name, Value: !Ref Prefix}]
+  Igw:
+    Type: AWS::EC2::InternetGateway
+  IgwAttach:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties: {VpcId: !Ref Vpc, InternetGatewayId: !Ref Igw}
+
+  PublicA:
+    Type: AWS::EC2::Subnet
+    Properties: {VpcId: !Ref Vpc, CidrBlock: 10.20.0.0/24, AvailabilityZone: !Select [0, !GetAZs ''], MapPublicIpOnLaunch: true, Tags: [{Key: Name, Value: !Sub '${Prefix}-public-a'}]}
+  PublicB:
+    Type: AWS::EC2::Subnet
+    Properties: {VpcId: !Ref Vpc, CidrBlock: 10.20.1.0/24, AvailabilityZone: !Select [1, !GetAZs ''], MapPublicIpOnLaunch: true, Tags: [{Key: Name, Value: !Sub '${Prefix}-public-b'}]}
+  PrivateA:
+    Type: AWS::EC2::Subnet
+    Properties: {VpcId: !Ref Vpc, CidrBlock: 10.20.10.0/24, AvailabilityZone: !Select [0, !GetAZs ''], Tags: [{Key: Name, Value: !Sub '${Prefix}-private-a'}]}
+  PrivateB:
+    Type: AWS::EC2::Subnet
+    Properties: {VpcId: !Ref Vpc, CidrBlock: 10.20.11.0/24, AvailabilityZone: !Select [1, !GetAZs ''], Tags: [{Key: Name, Value: !Sub '${Prefix}-private-b'}]}
+
+  NatEip:
+    Type: AWS::EC2::EIP
+    DependsOn: IgwAttach
+    Properties: {Domain: vpc}
+  Nat:
+    Type: AWS::EC2::NatGateway
+    Properties: {AllocationId: !GetAtt NatEip.AllocationId, SubnetId: !Ref PublicA}
+
+  PublicRt:
+    Type: AWS::EC2::RouteTable
+    Properties: {VpcId: !Ref Vpc}
+  PublicDefault:
+    Type: AWS::EC2::Route
+    DependsOn: IgwAttach
+    Properties: {RouteTableId: !Ref PublicRt, DestinationCidrBlock: 0.0.0.0/0, GatewayId: !Ref Igw}
+  PublicRtA:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: {SubnetId: !Ref PublicA, RouteTableId: !Ref PublicRt}
+  PublicRtB:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: {SubnetId: !Ref PublicB, RouteTableId: !Ref PublicRt}
+
+  PrivateRt:
+    Type: AWS::EC2::RouteTable
+    Properties: {VpcId: !Ref Vpc}
+  PrivateDefault:
+    Type: AWS::EC2::Route
+    Properties: {RouteTableId: !Ref PrivateRt, DestinationCidrBlock: 0.0.0.0/0, NatGatewayId: !Ref Nat}
+  PrivateRtA:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: {SubnetId: !Ref PrivateA, RouteTableId: !Ref PrivateRt}
+  PrivateRtB:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: {SubnetId: !Ref PrivateB, RouteTableId: !Ref PrivateRt}
+  S3Endpoint:
+    Type: AWS::EC2::VPCEndpoint
+    Properties:
+      VpcId: !Ref Vpc
+      ServiceName: !Sub com.amazonaws.${AWS::Region}.s3
+      VpcEndpointType: Gateway
+      RouteTableIds: [!Ref PrivateRt]
+
+  AlbSg:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: ALB - HTTP 80 from the internet
+      VpcId: !Ref Vpc
+      SecurityGroupIngress: [{IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: 0.0.0.0/0}]
+  AppSg:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: App - TCP 8000 from the ALB only, no SSH
+      VpcId: !Ref Vpc
+      SecurityGroupIngress: [{IpProtocol: tcp, FromPort: 8000, ToPort: 8000, SourceSecurityGroupId: !Ref AlbSg}]
+
+  Bucket:
+    Type: AWS::S3::Bucket
+    DependsOn: ResultsLambdaPermission
+    Properties:
+      BucketName: !Ref BucketName
+      PublicAccessBlockConfiguration: {BlockPublicAcls: true, BlockPublicPolicy: true, IgnorePublicAcls: true, RestrictPublicBuckets: true}
+      VersioningConfiguration: {Status: Enabled}
+      BucketEncryption:
+        ServerSideEncryptionConfiguration: [{ServerSideEncryptionByDefault: {SSEAlgorithm: AES256}}]
+      NotificationConfiguration:
+        LambdaConfigurations:
+          - Event: s3:ObjectCreated:*
+            Function: !GetAtt ResultsLambda.Arn
+            Filter:
+              S3Key:
+                Rules:
+                  - {Name: prefix, Value: results/}
+                  - {Name: suffix, Value: threshold_sweep.csv}
+
+  InstanceRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub ${Prefix}-ec2-role
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement: [{Effect: Allow, Principal: {Service: ec2.amazonaws.com}, Action: sts:AssumeRole}]
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+        - arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy
+      Policies:
+        - PolicyName: semcache-access
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - {Effect: Allow, Action: [s3:GetObject, s3:PutObject], Resource: !Sub 'arn:aws:s3:::${BucketName}/*'}
+              - {Effect: Allow, Action: s3:ListBucket, Resource: !Sub 'arn:aws:s3:::${BucketName}'}
+              - Effect: Allow
+                Action: bedrock:InvokeModel
+                Resource:
+                  - !Sub 'arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/eu.amazon.nova-lite-v1:0'
+                  - 'arn:aws:bedrock:*::foundation-model/amazon.nova-lite-v1:0'
+  InstanceProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties: {Roles: [!Ref InstanceRole]}
+
+  LambdaLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties: {LogGroupName: !Sub '/aws/lambda/${Prefix}-results-summary', RetentionInDays: 7}
+  LambdaRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub ${Prefix}-results-lambda-role
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement: [{Effect: Allow, Principal: {Service: lambda.amazonaws.com}, Action: sts:AssumeRole}]
+      Policies:
+        - PolicyName: results-lambda
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - {Effect: Allow, Action: [s3:GetObject, s3:PutObject], Resource: !Sub 'arn:aws:s3:::${BucketName}/results/*'}
+              - {Effect: Allow, Action: cloudwatch:PutMetricData, Resource: '*', Condition: {StringEquals: {'cloudwatch:namespace': SemCache}}}
+              - {Effect: Allow, Action: [logs:CreateLogStream, logs:PutLogEvents], Resource: !GetAtt LambdaLogGroup.Arn}
+  ResultsLambda:
+    Type: AWS::Lambda::Function
+    DependsOn: LambdaLogGroup
+    Properties:
+      FunctionName: !Sub ${Prefix}-results-summary
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt LambdaRole.Arn
+      Timeout: 30
+      Environment: {Variables: {DEPLOYED_THRESHOLD: '0.85'}}
+      Code:
+        ZipFile: |
+          """Lambda: runs when results/threshold_sweep.csv is written to S3.
+          Reads the sweep, writes results/summary.json (S3) and publishes the deployed-threshold
+          hit rate / error rate as CloudWatch metrics (namespace SemCache). Logs go to CloudWatch Logs."""
+          import csv, io, json, os, urllib.parse
+          import boto3
+
+          s3 = boto3.client("s3")
+          cw = boto3.client("cloudwatch")
+          DEPLOYED = float(os.environ.get("DEPLOYED_THRESHOLD", "0.85"))
+
+
+          def handler(event, context):
+              for rec in event["Records"]:
+                  bucket = rec["s3"]["bucket"]["name"]
+                  key = urllib.parse.unquote_plus(rec["s3"]["object"]["key"])
+                  print(json.dumps({"event": "sweep_uploaded", "bucket": bucket, "key": key}))
+                  body = s3.get_object(Bucket=bucket, Key=key)["Body"].read().decode()
+                  rows = list(csv.DictReader(io.StringIO(body)))
+                  table = [{"threshold": float(r["threshold"]), "hit_rate": float(r["hit_rate"]),
+                            "error_rate": float(r["error_rate"]), "cost_saved_pct": float(r["cost_saved_pct"]),
+                            "avg_latency_s": float(r["avg_latency_s"])} for r in rows]
+                  deployed = min(table, key=lambda r: abs(r["threshold"] - DEPLOYED))
+                  lowest_err = min(table, key=lambda r: r["error_rate"])
+                  summary = {"source": key, "rows": len(table), "deployed": deployed,
+                             "lowest_error_row": lowest_err,
+                             "baseline_latency_s": float(rows[0]["baseline_latency_s"])}
+                  out_key = key.rsplit("/", 1)[0] + "/summary.json"
+                  s3.put_object(Bucket=bucket, Key=out_key, Body=json.dumps(summary, indent=2).encode(),
+                                ContentType="application/json")
+                  cw.put_metric_data(Namespace="SemCache", MetricData=[
+                      {"MetricName": "SweepHitRateDeployed", "Value": deployed["hit_rate"] * 100, "Unit": "Percent"},
+                      {"MetricName": "SweepErrorRateDeployed", "Value": deployed["error_rate"] * 100, "Unit": "Percent"}])
+                  print(json.dumps({"event": "summary_written", "key": out_key, "deployed": deployed}))
+              return {"status": "ok"}
+  ResultsLambdaPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref ResultsLambda
+      Action: lambda:InvokeFunction
+      Principal: s3.amazonaws.com
+      SourceAccount: !Ref AWS::AccountId
+      SourceArn: !Sub 'arn:aws:s3:::${BucketName}'
+
+Outputs:
+  VpcId: {Value: !Ref Vpc}
+  BucketName: {Value: !Ref Bucket}
+  InstanceProfile: {Value: !Ref InstanceProfile}
+  AppSecurityGroup: {Value: !Ref AppSg}
+  LambdaName: {Value: !Ref ResultsLambda}

@@ -1,0 +1,24 @@
+{
+  "family": "semcache-experiment",
+  "requiresCompatibilities": ["FARGATE"],
+  "networkMode": "awsvpc",
+  "cpu": "2048",
+  "memory": "4096",
+  "executionRoleArn": "arn:aws:iam::<ACCOUNT-ID>:role/semcache-ecs-execution-role",
+  "taskRoleArn": "arn:aws:iam::<ACCOUNT-ID>:role/semcache-ecs-task-role",
+  "containerDefinitions": [{
+    "name": "semcache",
+    "image": "<ACCOUNT-ID>.dkr.ecr.eu-north-1.amazonaws.com/semcache:latest",
+    "essential": true,
+    "command": ["python", "experiment.py"],
+    "environment": [{"name": "BUCKET", "value": "<YOUR-BUCKET>"}],
+    "logConfiguration": {
+      "logDriver": "awslogs",
+      "options": {
+        "awslogs-group": "/semcache/ecs",
+        "awslogs-region": "eu-north-1",
+        "awslogs-stream-prefix": "experiment"
+      }
+    }
+  }]
+}

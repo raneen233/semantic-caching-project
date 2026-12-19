@@ -1,0 +1,5 @@
+results/
+screenshots/
+*.pdf
+*.png
+.git
